@@ -13,7 +13,7 @@ CivicTrust LK is built in phases. Each phase has its own branch, and the next on
 ## Phase 0: Foundations
 
 - [x] `scripts/setup.sh` downloads fixed versions of ThunderID and cloudflared into `runtime/` and checks their checksums
-- [ ] A new ThunderID runs from `runtime/` with its own keys, database and admin password
+- [x] A new ThunderID runs from `runtime/` with its own keys, database and admin password
 - [ ] Find out whether the ThunderID Console works on `localhost` without the public tunnel
 - [ ] Find out whether a small CivicTrust config file imports cleanly
 
