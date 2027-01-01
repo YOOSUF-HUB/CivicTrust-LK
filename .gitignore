@@ -14,5 +14,8 @@
 # Dependencies
 node_modules/
 
+# Downloaded programs, plus the keys and database they create
+/runtime/
+
 # macOS
 .DS_Store

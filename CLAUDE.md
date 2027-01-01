@@ -6,7 +6,8 @@ An open-source proof of concept. A Sri Lankan university society issues a verifi
 
 - Keep explanations simple and short. Guide me one step at a time.
 - Propose a plan and get my yes before choosing a language or framework. None has been chosen.
-- Ask before creating a GitHub repository, pushing, or publishing anything.
+- I make every commit and push myself. Leave changes uncommitted and suggest a commit message, with no co-author or "Generated with" line.
+- Ask before publishing anything.
 
 ## Rules
 
@@ -17,12 +18,13 @@ An open-source proof of concept. A Sri Lankan university society issues a verifi
 - Licence: Apache 2.0.
 - Never commit passwords, signing keys, `.env` files, ThunderID's "Direct Auth Secret", or ThunderID's database. Never ask me to paste them in chat.
 
-## Already working on this Mac
+## Fresh start
 
-- ThunderID v1.1.2 is in `~/Downloads/thunderid-1.1.2-macos-arm64/`, on `https://localhost:8090` (self-signed certificate). Console: `/console`.
-- `~/Downloads/start-thunderid.sh` opens a Cloudflare quick tunnel, updates `deployment.yaml`, runs `setup.sh` and `start.sh`. Ctrl+C stops it all.
-- ThunderID's Wayfinder sample was issued to and verified from Heidi on an iPhone on 2027-01-01. Issuer and verifier were the same ThunderID.
-- Sample config to copy the format from: `~/Downloads/sample-app-wayfinder-1.1.2/thunderid-config/redirect/thunderid-config.yaml`. Useful blocks: `user_type`, `user`, `credential_configuration`, `presentation_definition`, and the `heidi-wallet-app` application. Import it through the Console with its `.env` file.
+- CivicTrust shares nothing with ThunderID's Wayfinder sample, which was only a separate test. Never import its config, copy its code, or use its ThunderID, database, keys or start script in `~/Downloads`. Reading its config to learn the file format is fine.
+- Everything the project needs lives in this repo folder. `./scripts/setup.sh` downloads ThunderID v1.1.2 and cloudflared 2026.12.2, with checksum checks, into `runtime/`. Git ignores `runtime/` because ThunderID keeps its keys and database there.
+- ThunderID runs from `runtime/thunderid/` on `https://localhost:8090` (self-signed certificate). Console: `/console`. Any other ThunderID on this Mac must be stopped first, because it uses the same port.
+- Useful config blocks: `user_type`, `user`, `credential_configuration`, `presentation_definition`, and an `application` for Heidi. Import them through the Console with an `.env` file.
+- Heidi sets its own client ID and redirect address, so those two values are the same in every project that uses it.
 
 ## The credential: CivicVolunteerCredential
 
@@ -41,18 +43,21 @@ An open-source proof of concept. A Sri Lankan university society issues a verifi
 - One signing key per deployment, so the independent verifier needs its own ThunderID.
 - An empty `openid4vp.trusted_anchors` turns off issuer checks. Pin the society's certificate on the verifier.
 - Set `openid4vp.client_id_scheme: "x509_hash"`, or the verifier names itself "localhost".
-- Run `setup.sh` before `start.sh`. `--bootstrap-and-serve` fails on a fresh download.
+- Run ThunderID's `setup.sh` before its `start.sh`. `--bootstrap-and-serve` fails on a fresh download.
 
 ## Localhost and the phone
 
 - The apps can run on localhost. The phone cannot reach localhost, so ThunderID needs the public HTTPS tunnel whenever the wallet is used.
-- A quick tunnel gets a new address on each restart. Then `deployment.yaml` must change and `setup.sh` must run again (the start script does both).
+- A quick tunnel gets a new address on each restart. Then `deployment.yaml` must change and ThunderID's own `setup.sh` must run again. Our start script (phase 1) must do both.
 - Error 1033 means the tunnel is down. It may reconnect by itself.
 - The Lissi wallet failed with "Unable to initiate the authentication", cause unknown. Use Heidi.
 - Close the tunnel after testing.
 
 ## Build order
 
+The phases, tasks and status are in `docs/PLAN.md`. Keep it up to date.
+
+0. **Foundations.** A new ThunderID running from `runtime/`. Done when it runs, and we know whether the Console works without the tunnel and a small config imports cleanly.
 1. **Credential.** Configure the credential, a fictional society, a synthetic student and the profile-edit block. Done when the student's attempt to change their own activity fails and Heidi still receives the credential.
 2. **Independent verifier.** Add a second ThunderID that trusts only the society's certificate. Done when a real credential passes and one from an untrusted issuer fails.
 3. **Two small web apps.** A society approval screen and a verifier result screen. Done when someone else completes the flow without help.
