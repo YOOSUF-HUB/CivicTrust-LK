@@ -6,7 +6,7 @@ CivicTrust LK is built in phases. Each phase has its own branch, and the next on
 |---|---|
 | 0. Foundations | Done |
 | 1. Credential | Done |
-| 2. Independent verifier | Not started |
+| 2. Independent verifier | In progress: trust test done |
 | 3. Two web apps | Not started |
 | 4. Publish | Not started |
 
@@ -40,11 +40,14 @@ The automated test must show that:
 
 ## Phase 2: Independent verifier
 
-- [ ] A second ThunderID with its own signing key, tunnel and proxy
-- [ ] The verifier trusts only the society's certificate
-- [ ] Heidi presents the credential to the verifier, using a QR code
-- [ ] A third, untrusted issuer, used only to prove that its credential is rejected
-- [ ] Find out whether a credential still verifies after the issuer's tunnel address changes
+- [x] **2a. Trust test**, on throwaway copies ([details](phase-2a.md))
+  - [x] The verifier can trust only the society's certificate, and refuses a fake issuer
+  - [x] A credential still verifies after the society's tunnel address changes
+- [ ] **2b. Real verifier**
+  - [ ] A second ThunderID with its own signing key, tunnel and proxy
+  - [ ] It trusts only the society's certificate
+  - [ ] An automated test proves that it refuses an untrusted issuer
+- [ ] **2c. Heidi** presents the credential to the verifier, using a QR code
 
 **Done when** a real credential passes and one from an untrusted issuer fails.
 

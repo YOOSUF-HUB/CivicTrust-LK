@@ -44,7 +44,7 @@ An open-source proof of concept. A Sri Lankan university society issues a verifi
 - No revocation. Default credential expiry is 30 days.
 - No pre-authorised code, so the student signs in to ThunderID from the wallet.
 - One signing key per deployment, so the independent verifier needs its own ThunderID.
-- An empty `openid4vp.trusted_anchors` turns off issuer checks. Pin the society's certificate on the verifier.
+- **The verifier accepts any issuer by default.** It needs both the society's certificate in `openid4vp.trusted_anchors` and `enforceTrustedIssuer: true` in its `presentation_definition`. With the certificate alone, a fake issuer is accepted without a warning.
 - Set `openid4vp.client_id_scheme: "x509_hash"`, or the verifier names itself "localhost".
 - With a public address set, the Console on `localhost` stays blank after sign-in unless three things are set: its redirect address (`start.sh --bootstrap --console-redirect-uris`), the public address in `connect-src` (`config/resources/server_configs/csp.yaml`), and a `cors` server config with `allowedOrigins` for `https://localhost:8090`.
 - ThunderID's `start.sh` and `setup.sh` may say "Port 8090 is already in use" because of a browser's old connections. Never run the `kill -9` command they suggest: it would close the browser. Our start script avoids this by running the `thunderid` program directly.
