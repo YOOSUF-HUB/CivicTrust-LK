@@ -1,0 +1,155 @@
+# CivicTrust LK configuration for ThunderID v1.1.2.
+# Import it through the ThunderID Console with civictrust.env (see docs/phase-1a.md).
+# Importing again resets the student to the values below. All names are fictional.
+resource_type: organization_unit
+id: 1c5091b4-5fe6-46cf-be8b-307ad749c6a8
+handle: lotus-bay-volunteers
+name: Lotus Bay University Volunteer Society
+description: Fictional student society that issues volunteer credentials
+---
+resource_type: user_type
+# The society fills in the activity fields. Students cannot sign themselves up.
+id: d541fcbe-a02c-4054-ad9c-680972e7fee7
+category: user
+name: Student
+ouHandle: lotus-bay-volunteers
+allowSelfRegistration: false
+systemAttributes:
+  display: username
+schema:
+  username:
+    type: string
+    displayName: Username
+    required: true
+    unique: true
+  password:
+    type: string
+    displayName: Password
+    required: false
+    credential: true
+  full_name:
+    type: string
+    displayName: Student Name
+    required: false
+  activity:
+    type: string
+    displayName: Activity
+    required: false
+  activity_role:
+    type: string
+    displayName: Role
+    required: false
+  hours:
+    type: string
+    displayName: Hours
+    required: false
+  activity_date:
+    type: string
+    displayName: Activity Date
+    required: false
+  society:
+    type: string
+    displayName: Society
+    required: false
+---
+resource_type: user
+# Invented student. This ID becomes the credential's "sub", which every verifier
+# sees, so it is random and never a student number.
+id: 6ef8baa3-c695-49c1-81d6-4875663c2313
+type: Student
+ouHandle: lotus-bay-volunteers
+attributes:
+  username: amaya.perera
+  full_name: Amaya Perera
+  activity: Lagoon Clean-up Day
+  activity_role: Team Leader
+  hours: "6"
+  activity_date: "2026-11-14"
+  society: Lotus Bay University Volunteer Society
+credentials:
+  password: "{{.STUDENT_PASSWORD}}"
+---
+resource_type: credential_configuration
+# What the society issues. Each claim is read from the student's record and can
+# be shown or hidden separately.
+id: civic-volunteer-credential
+handle: civic-volunteer-credential
+ouHandle: lotus-bay-volunteers
+vct: urn:civictrust-lk:volunteer:1
+name: Civic Volunteer Credential
+display:
+  locale: en-US
+claims:
+  - name: full_name
+    displayName: Student Name
+  - name: activity
+    displayName: Activity
+  - name: activity_role
+    displayName: Role
+  - name: hours
+    displayName: Hours
+  - name: activity_date
+    displayName: Activity Date
+  - name: society
+    displayName: Society
+---
+resource_type: presentation_definition
+# What a verifier asks for. It never asks for the role or hours.
+id: civic-volunteer-check
+handle: civic-volunteer-check
+ouHandle: lotus-bay-volunteers
+name: Volunteer Activity Check
+vct: urn:civictrust-lk:volunteer:1
+mandatoryClaims:
+  - activity
+  - society
+  - activity_date
+optionalClaims:
+  - full_name
+---
+resource_type: application
+# Lets the Heidi wallet receive the credential. Heidi sets the client ID and
+# redirect address, and both are public. ThunderID v1.1.2 does not enforce
+# allowedUserTypes here: another account can sign in, but its credential has no
+# claims, so the verifier must always require claims.
+id: civictrust-heidi-wallet
+name: Heidi Wallet
+description: Receives the Civic Volunteer Credential in the Heidi wallet
+type: mobile
+template: wallet
+ouHandle: lotus-bay-volunteers
+url: http://localhost:3000
+logoUrl: "emoji:🤝"
+authFlowHandle: default-flow
+isRegistrationFlowEnabled: false
+isRecoveryFlowEnabled: false
+allowedUserTypes:
+  - Student
+inboundAuthConfig:
+  - type: oauth2
+    config:
+      clientId: c3ce7a6c-2bbb-4abe-909c-41bc9463d3c5
+      redirectUris:
+        - ch.ubique.funke://issuance
+      grantTypes:
+        - authorization_code
+      responseTypes:
+        - code
+      tokenEndpointAuthMethod: none
+      pkceRequired: true
+      publicClient: true
+---
+resource_type: resource_server
+# ThunderID refuses wallet sign-in unless a default resource server exists.
+# This one grants no permissions. Never use "System" here, as it has admin rights.
+id: civictrust-credentials-rs
+name: CivicTrust Credentials
+description: Default target for wallet sign-in. Grants no permissions.
+identifier: urn:civictrust-lk:credentials
+ouHandle: lotus-bay-volunteers
+delimiter: ":"
+---
+resource_type: server_config
+name: defaultResourceServer
+value:
+  resourceServerId: civictrust-credentials-rs
