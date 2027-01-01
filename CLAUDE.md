@@ -20,11 +20,11 @@ An open-source proof of concept. A Sri Lankan university society issues a verifi
 
 ## Fresh start
 
-- CivicTrust shares nothing with ThunderID's Wayfinder sample, which was only a separate test. Never import its config, copy its code, or use its ThunderID, database, keys or start script in `~/Downloads`. Reading its config to learn the file format is fine.
+- CivicTrust shares nothing with ThunderID's Wayfinder sample, which was only a separate test. Never import its config, copy its code, or use its ThunderID, database or keys. Reading its published config to learn the file format is fine.
 - Everything the project needs lives in this repo folder. `./scripts/setup.sh` downloads ThunderID v1.1.2 and cloudflared 2026.12.2, with checksum checks, into `runtime/`. Git ignores `runtime/` because ThunderID keeps its keys and database there.
 - ThunderID runs from `runtime/thunderid/` on `https://localhost:8090` (self-signed certificate). Console: `/console`. Any other ThunderID on this Mac must be stopped first, because it uses the same port.
 - Useful config blocks: `user_type`, `user`, `credential_configuration`, `presentation_definition`, and an `application` for Heidi. Import them through the Console with an `.env` file.
-- Heidi sets its own client ID and redirect address, so those two values are the same in every project that uses it.
+- Heidi sets its own client ID (`c3ce7a6c-2bbb-4abe-909c-41bc9463d3c5`) and redirect address (`ch.ubique.funke://issuance`). Both are public and the same in every project that uses it.
 
 ## The credential: CivicVolunteerCredential
 
@@ -43,6 +43,7 @@ An open-source proof of concept. A Sri Lankan university society issues a verifi
 - One signing key per deployment, so the independent verifier needs its own ThunderID.
 - An empty `openid4vp.trusted_anchors` turns off issuer checks. Pin the society's certificate on the verifier.
 - Set `openid4vp.client_id_scheme: "x509_hash"`, or the verifier names itself "localhost".
+- With a public address set, the Console on `localhost` stays blank after sign-in unless three things are set: its redirect address (`start.sh --bootstrap --console-redirect-uris`), the public address in `connect-src` (`config/resources/server_configs/csp.yaml`), and a `cors` server config with `allowedOrigins` for `https://localhost:8090`.
 - Run ThunderID's `setup.sh` before its `start.sh`. `--bootstrap-and-serve` fails on a fresh download.
 
 ## Localhost and the phone

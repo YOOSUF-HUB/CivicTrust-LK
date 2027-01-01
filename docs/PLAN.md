@@ -4,7 +4,7 @@ CivicTrust LK is built in phases. Each phase has its own branch, and the next on
 
 | Phase | Status |
 |---|---|
-| 0. Foundations | In progress |
+| 0. Foundations | Done |
 | 1. Credential | Not started |
 | 2. Independent verifier | Not started |
 | 3. Two web apps | Not started |
@@ -14,8 +14,8 @@ CivicTrust LK is built in phases. Each phase has its own branch, and the next on
 
 - [x] `scripts/setup.sh` downloads fixed versions of ThunderID and cloudflared into `runtime/` and checks their checksums
 - [x] A new ThunderID runs from `runtime/` with its own keys, database and admin password
-- [ ] Find out whether the ThunderID Console works on `localhost` without the public tunnel
-- [ ] Find out whether a small CivicTrust config file imports cleanly
+- [x] The ThunderID Console can stay on `localhost` when ThunderID has a public address, with three settings (see 1b). Tested with a second local address standing in for the tunnel
+- [x] A small CivicTrust config file imports cleanly through the Console
 
 **Done when** the new ThunderID runs and both questions are answered.
 
@@ -23,6 +23,11 @@ CivicTrust LK is built in phases. Each phase has its own branch, and the next on
 
 - [ ] **1a. Config:** a fictional society, one synthetic student, the CivicVolunteerCredential, the verifier request and the Heidi wallet client
 - [ ] **1b. Proxy and start script:** the proxy sits between the tunnel and ThunderID. It allows only the routes the wallet and sign-in page need, and refuses everything else
+  - The start script also keeps the Console on `localhost`. Each time the tunnel address changes, it must:
+    1. register `https://localhost:8090/console` as a Console redirect address
+    2. add the tunnel address to the Console's `connect-src` in ThunderID's `csp` setting
+    3. allow `https://localhost:8090` in ThunderID's `cors` setting
+  - Confirm this again with the real tunnel
 - [ ] **1c. Test:** an automated test, then a check with Heidi on a phone
 
 The automated test must show that:
