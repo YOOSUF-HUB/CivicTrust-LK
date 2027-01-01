@@ -5,7 +5,7 @@ An open-source proof of concept. A Sri Lankan university society issues a verifi
 ## How to work with me
 
 - Keep explanations simple and short. Guide me one step at a time.
-- Propose a plan and get my yes before choosing a language or framework. None has been chosen.
+- Propose a plan and get my yes before choosing a language or framework. Node.js with no packages is chosen for the proxy, start script and tests. Nothing is chosen for the web apps.
 - I make every commit and push myself. Leave changes uncommitted and suggest a commit message, with no co-author or "Generated with" line.
 - Ask before publishing anything.
 
@@ -38,20 +38,26 @@ An open-source proof of concept. A Sri Lankan university society issues a verifi
 - Turn off self-registration for students (`allowSelfRegistration: false`).
 - A missing claim is left out without an error. Offers are public and not tied to one student. Show an offer only after the society approves, and make the verifier require its claims.
 - One profile holds one activity at a time. Issue one before approving the next.
+- Wallet sign-in fails with `invalid_target` unless a `defaultResourceServer` is set. Ours grants no permissions. Never use the built-in "System" one.
+- `allowedUserTypes` on the Heidi client is not enforced. Another account gets a credential with no claims, so the verifier must require its claims.
+- `POST /openid4vp/initiate` needs no login, so keep it off the public proxy.
 - No revocation. Default credential expiry is 30 days.
 - No pre-authorised code, so the student signs in to ThunderID from the wallet.
 - One signing key per deployment, so the independent verifier needs its own ThunderID.
 - An empty `openid4vp.trusted_anchors` turns off issuer checks. Pin the society's certificate on the verifier.
 - Set `openid4vp.client_id_scheme: "x509_hash"`, or the verifier names itself "localhost".
 - With a public address set, the Console on `localhost` stays blank after sign-in unless three things are set: its redirect address (`start.sh --bootstrap --console-redirect-uris`), the public address in `connect-src` (`config/resources/server_configs/csp.yaml`), and a `cors` server config with `allowedOrigins` for `https://localhost:8090`.
+- ThunderID's `start.sh` and `setup.sh` may say "Port 8090 is already in use" because of a browser's old connections. Never run the `kill -9` command they suggest: it would close the browser. Our start script avoids this by running the `thunderid` program directly.
 - Run ThunderID's `setup.sh` before its `start.sh`. `--bootstrap-and-serve` fails on a fresh download.
 
 ## Localhost and the phone
 
 - The apps can run on localhost. The phone cannot reach localhost, so ThunderID needs the public HTTPS tunnel whenever the wallet is used.
-- A quick tunnel gets a new address on each restart. Then `deployment.yaml` must change and ThunderID's own `setup.sh` must run again. Our start script (phase 1) must do both.
+- A quick tunnel gets a new address on each restart. Then ThunderID's settings must change, but its own `setup.sh` does not need to run again. `node scripts/start.mjs` does what is needed, without the admin password, and restores the settings on exit.
 - Error 1033 means the tunnel is down. It may reconnect by itself.
 - The Lissi wallet failed with "Unable to initiate the authentication", cause unknown. Use Heidi.
+- Never point a tunnel straight at ThunderID. `proxy/server.mjs` must be in front of it, and allows only listed routes.
+- Tests: `node --test test/proxy.test.mjs`, and `node --test test/credential.test.mjs` while the start script runs.
 - Close the tunnel after testing.
 
 ## Build order

@@ -5,12 +5,14 @@ CivicTrust LK is built in phases. Each phase has its own branch, and the next on
 | Phase | Status |
 |---|---|
 | 0. Foundations | Done |
-| 1. Credential | Not started |
+| 1. Credential | Done |
 | 2. Independent verifier | Not started |
 | 3. Two web apps | Not started |
 | 4. Publish | Not started |
 
 ## Phase 0: Foundations
+
+Details: [phase-0.md](phase-0.md)
 
 - [x] `scripts/setup.sh` downloads fixed versions of ThunderID and cloudflared into `runtime/` and checks their checksums
 - [x] A new ThunderID runs from `runtime/` with its own keys, database and admin password
@@ -21,14 +23,12 @@ CivicTrust LK is built in phases. Each phase has its own branch, and the next on
 
 ## Phase 1: Credential
 
-- [ ] **1a. Config:** a fictional society, one synthetic student, the CivicVolunteerCredential, the verifier request and the Heidi wallet client
-- [ ] **1b. Proxy and start script:** the proxy sits between the tunnel and ThunderID. It allows only the routes the wallet and sign-in page need, and refuses everything else
-  - The start script also keeps the Console on `localhost`. Each time the tunnel address changes, it must:
-    1. register `https://localhost:8090/console` as a Console redirect address
-    2. add the tunnel address to the Console's `connect-src` in ThunderID's `csp` setting
-    3. allow `https://localhost:8090` in ThunderID's `cors` setting
-  - Confirm this again with the real tunnel
-- [ ] **1c. Test:** an automated test, then a check with Heidi on a phone
+- [x] **1a. Config:** a fictional society, one synthetic student, the CivicVolunteerCredential, the verifier request and the Heidi wallet client ([details](phase-1a.md))
+- [x] **1b. Proxy and start script:** the proxy sits between the tunnel and ThunderID. It allows only the routes the wallet and sign-in page need, and refuses everything else. The start script opens the tunnel and keeps the Console on `localhost` ([details](phase-1b.md))
+- [x] **1c. Test** ([details](phase-1c.md))
+  - [x] Automated tests pass on a throwaway ThunderID
+  - [x] Automated tests pass on the real ThunderID, using the tunnel's address
+  - [x] Heidi receives the credential on a phone, through the real tunnel
 
 The automated test must show that:
 
@@ -42,6 +42,7 @@ The automated test must show that:
 
 - [ ] A second ThunderID with its own signing key, tunnel and proxy
 - [ ] The verifier trusts only the society's certificate
+- [ ] Heidi presents the credential to the verifier, using a QR code
 - [ ] A third, untrusted issuer, used only to prove that its credential is rejected
 - [ ] Find out whether a credential still verifies after the issuer's tunnel address changes
 
